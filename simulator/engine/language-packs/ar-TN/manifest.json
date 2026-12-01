@@ -1,0 +1,14 @@
+{
+  "id": "ruby.ar-tn",
+  "locale": "ar-TN",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "displayName": "Tunisian Arabic",
+  "capabilities": {
+    "textUnderstanding": "IMPLEMENTED",
+    "asr": "PLANNED",
+    "localAI": "PLANNED",
+    "voice": "PLANNED"
+  },
+  "implementationStatus": "PRODUCTION"
+}

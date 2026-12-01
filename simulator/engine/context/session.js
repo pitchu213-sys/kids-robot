@@ -1,5 +1,8 @@
 import { changesTopic, resolveContext } from './context_resolver.js';
-import { tunisianAdapter, validateAdapter } from './language_adapter.js';
+import {
+  createLanguagePackRegistry, DEFAULT_LOCALE, LanguagePackRegistry, normalizeLocale, tunisianAdapter, validateAdapter,
+} from '../language-packs/index.js';
+import { validatePackAnalysis } from '../language-packs/contract.js';
 import { createPolicy, limitMessage, requireString, validateTime } from './policy.js';
 import { createQuestion } from './question.js';
 
@@ -8,15 +11,24 @@ class ContextSession {
   #adapter;
   #policy;
   #mode;
+  #registry;
+  #epoch = 0;
   #ended = false;
   #promptIds = new Set();
 
-  constructor({ sessionId, participantId, now, locale = 'ar-TN', mode = 'FREE_CONVERSATION', adapter = tunisianAdapter, policy }) {
+  constructor({ sessionId, participantId, now, locale = DEFAULT_LOCALE, mode = 'FREE_CONVERSATION', adapter, policy, registry }) {
     validateTime(now);
     requireString(sessionId, 'sessionId');
     requireString(participantId, 'participantId');
     requireString(locale, 'locale');
     this.#mode = requireString(mode, 'mode');
+    if (registry !== undefined && !(registry instanceof LanguagePackRegistry)) throw new TypeError('Invalid language pack registry');
+    this.#registry = registry;
+    if (registry || adapter === undefined) {
+      const selected = (registry ?? createLanguagePackRegistry()).select(locale, adapter);
+      locale = selected.manifest.locale;
+      adapter = selected.adapter;
+    }
     this.#adapter = validateAdapter(adapter);
     this.#policy = createPolicy(policy);
     this.#state = { sessionId, participantId, locale };
@@ -35,6 +47,7 @@ class ContextSession {
       deferredActivities: Object.freeze([]), recentTurns: Object.freeze([]), updatedAt: now,
     };
     this.#promptIds.clear();
+    this.#epoch++;
   }
 
   #checkTime(now) {
@@ -81,7 +94,8 @@ class ContextSession {
     if (this.#promptIds.has(question.questionId)) throw new Error('Question ID has already been presented in this session epoch');
     if (this.#promptIds.size >= this.#policy.maxPromptsPerSession) throw new RangeError('Session prompt limit reached');
     this.#promptIds.add(question.questionId);
-    this.#state.pendingQuestion = question;
+    const questionRef = Object.freeze({ sessionId: this.#state.sessionId, epoch: this.#epoch, questionId: question.questionId });
+    this.#state.pendingQuestion = Object.freeze({ ...question, questionRef });
     if (question.topic !== 'UNKNOWN') this.#state.currentTopic = question.topic;
     this.#record('HOST', prompt.text, now);
     return this.state;
@@ -105,34 +119,79 @@ class ContextSession {
     return this.state;
   }
 
+  selectLanguagePack(locale, { now }) {
+    this.#checkTime(now);
+    const registry = this.#registry ?? createLanguagePackRegistry();
+    const { manifest, adapter } = registry.select(locale);
+    this.#registry = registry;
+    this.#advance(now, this.#state.participantId, manifest.locale, adapter);
+    return this.state;
+  }
+
+  resetSession({ now }) {
+    this.#checkTime(now);
+    this.#clear(now);
+    return this.state;
+  }
+
   processTurn(text, {
     now, participantId = this.#state.participantId, locale = this.#state.locale,
-    adapter = this.#adapter, questionId,
+    adapter, questionId, questionRef,
   }) {
     this.#checkTime(now);
     requireString(participantId, 'participantId');
     requireString(locale, 'locale');
     if (questionId !== undefined) requireString(questionId, 'questionId');
-    const { languageAnalysis, intentClassification, signals } = validateAdapter(adapter).analyze(text);
+    if (questionRef !== undefined && (questionId !== undefined || !questionRef || typeof questionRef !== 'object')) {
+      throw new TypeError('Supply one question reference from the pending prompt');
+    }
+    if (this.#registry) {
+      const selected = this.#registry.select(locale, adapter);
+      locale = selected.manifest.locale;
+      adapter = selected.adapter;
+    } else if (adapter === undefined && this.#adapter === tunisianAdapter && locale !== this.#state.locale) {
+      const canonical = normalizeLocale(locale);
+      // Legacy private-use locale labels keep the explicitly configured input adapter.
+      if (!canonical.startsWith(`${DEFAULT_LOCALE}-x-`)) {
+        locale = createLanguagePackRegistry().select(canonical).manifest.locale;
+      }
+    }
+    adapter = validateAdapter(adapter === undefined ? this.#adapter : adapter);
+    const analysis = adapter.analyze(text);
+    const { languageAnalysis, intentClassification, signals } = this.#registry ? validatePackAnalysis(analysis) : analysis;
     const lifecycle = this.#advance(now, participantId, locale, adapter);
     const pending = this.#state.pendingQuestion;
-    const staleQuestionId = questionId !== undefined && questionId !== pending?.questionId;
-    const question = staleQuestionId ? null : pending;
+    const staleQuestionId = questionId !== undefined && (this.#epoch !== 1 || questionId !== pending?.questionId);
+    const staleQuestionRef = questionRef !== undefined && questionRef !== pending?.questionRef;
+    const expiredReference = staleQuestionRef || staleQuestionId;
+    const evidence = lifecycle.map((event) => event.toLowerCase().replaceAll('_', '-'));
     const originalText = typeof text === 'string' ? text : '';
-    const { consumeQuestion, disposition, ...resolution } = resolveContext(signals, question, this.#adapter, originalText);
+    if (expiredReference && !signals.isStop) {
+      if (staleQuestionId && lifecycle.includes('PARTICIPANT_CHANGED')) {
+        // The legacy call explicitly supplies the new participant for this turn.
+        this.#record('PARTICIPANT', originalText, now);
+      }
+      return {
+        languageAnalysis, intentClassification, resolutionStatus: 'UNRESOLVED', resolvedIntent: 'UNKNOWN',
+        resolvedTopic: 'UNKNOWN', resolvedAnswer: null, selectedOptionId: null, relatedQuestionId: null,
+        relatedQuestionRef: null, evidence: ['stale-question-reference', ...evidence],
+        ambiguityFlags: [staleQuestionRef ? 'STALE_QUESTION_REF' : 'STALE_QUESTION_ID'], session: this.state,
+      };
+    }
+    const { consumeQuestion, disposition, ...resolution } = resolveContext(signals, pending, this.#adapter, originalText);
     const standaloneTopicChange = resolution.resolutionStatus === 'NOT_APPLICABLE'
       && changesTopic(signals, this.#state.currentTopic);
-    if (consumeQuestion || (staleQuestionId && standaloneTopicChange)) {
+    if (consumeQuestion) {
       this.#state.pendingQuestion = null;
     }
-    if (disposition) this.#recordDisposition(disposition, question, now);
+    if (disposition) this.#recordDisposition(disposition, pending, now);
     if (standaloneTopicChange) this.#state.currentTopic = signals.topic;
     if (signals.normalizedText) this.#state.lastIntent = resolution.resolvedIntent;
     this.#record('PARTICIPANT', originalText, now);
     return {
       languageAnalysis, intentClassification, ...resolution,
-      evidence: [...resolution.evidence, ...lifecycle.map((event) => event.toLowerCase().replaceAll('_', '-'))],
-      ambiguityFlags: staleQuestionId && !signals.isStop ? [...resolution.ambiguityFlags, 'STALE_QUESTION_ID'] : resolution.ambiguityFlags,
+      relatedQuestionRef: resolution.relatedQuestionId ? pending.questionRef : null,
+      evidence: [...resolution.evidence, ...evidence],
       session: this.state,
     };
   }
@@ -163,4 +222,12 @@ export function processTurn(session, text, options) {
 
 export function endSession(session, options) {
   return session.endSession(options);
+}
+
+export function selectLanguagePack(session, locale, options) {
+  return session.selectLanguagePack(locale, options);
+}
+
+export function resetSession(session, options) {
+  return session.resetSession(options);
 }
