@@ -1,0 +1,16 @@
+# RUBY legacy audio inventory
+
+Mission 01-E inspected the tracked audio and its source references at the approved Mission 01-D base. The inspection used a local file check, SHA-256 and FFprobe stream metadata. All 101 tracked files were present and nonempty. FFprobe found an MP3 audio stream and a positive reported duration in each file, from roughly 2.19 to 12.16 seconds. The 101 paths contain 60 distinct byte sequences. Stream probing checks the container and stream. The recorded words, voice identity, suitability for a semantic action and content approval require a separate trusted review.
+
+| Source or group | References and file status | Reuse disposition |
+| --- | --- | --- |
+| `simulator/voice_blocks.json` and `simulator/audio/blocks/` | All 40 named MP3 references exist. The 40 numbered MP3s are SHA-256-identical aliases of the named files. All 40 metadata rows say `recorded: true`. | 40 distinct candidates for block review. Review each block's actual words and each intended sequence, including praise and emotional framing. Keep numbered aliases out of the new pack's candidate index. |
+| `simulator/qa_library.json` | All 10 referenced Q&A MP3s exist. `qa_morning.mp3` is an extra alias with the same SHA-256 as `qa_morning_1.mp3`. | 10 distinct complete-response candidates for transcript and semantic review. Some bundles include follow-up questions or existing fact claims that require specific review. |
+| Space adventure | The five MP3s `space_1.mp3` through `space_5.mp3` exist and are referenced by `backend/stories/space_adventure.json` and the simulator's inline story. | Five story-specific candidates. Verify script and activity phase before reuse. |
+| Forest friends | Four MP3s `animals_1.mp3` through `animals_4.mp3` exist and are referenced by the simulator's inline story. The four chunks in `backend/stories/forest_friends.json` have no audio references. | Four story-specific candidates. The backend story has four missing bindings and needs explicit review of how its chunk text maps to the files. |
+| Welcome | `welcome.mp3` exists and appears in the legacy build task. | One candidate. Review the exact greeting and directions before assigning a semantic key. |
+| New semantic responses | 18 proposed clips cover 15 speakable keys in `ruby_msa_recording_catalog.json`. The sixteenth key, `interaction.none`, is intentionally silent. | All 18 are `NEEDS_RECORDING`. A suitable legacy clip can enter review first if its exact audio and intended context are verified. |
+
+**Inventory totals.** 55 explicit JSON asset references resolved, and four forest chunks have no reference. The checked archive contains 60 distinct recordings to review and 41 duplicate paths. **Zero existing recordings are approved for the new Voice Composer** and zero new recordings were created. The production MSA pack therefore has zero playable bindings.
+
+`build_story_audio.js` documents generation tasks for the welcome and story clips. It was inspected as provenance context. No generation command was run. Keep historical audio separate from new approvals until a trusted reviewer checks the exact file, transcript, voice, semantic purpose, allowed contexts and any pending-question metadata.

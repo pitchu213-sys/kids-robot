@@ -1,0 +1,345 @@
+{
+  "outputLocale": "ar",
+  "voicePackId": "ruby.msa",
+  "silentResponseKeys": [
+    "interaction.none"
+  ],
+  "clips": [
+    {
+      "clipId": "msa-greet-hello",
+      "text": "مرحبًا، أنا روبي.",
+      "responseKey": "social.greet",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "GREET",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "FRIENDLY",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-greet-welcome",
+      "text": "أهلًا وسهلًا!",
+      "responseKey": "social.greet",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "GREET",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "FRIENDLY",
+      "recordingPriority": "P1",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-goodbye",
+      "text": "إلى اللقاء!",
+      "responseKey": "social.goodbye",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "GOODBYE",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "FRIENDLY",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-propose-memory",
+      "text": "هل ترغب في لعب لعبة الذاكرة؟",
+      "responseKey": "activity.propose",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "PROPOSE_ACTIVITY",
+          "safetyStatus": "ALLOW",
+          "topic": "PLAY",
+          "activityId": "memory-game"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CURIOUS",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING",
+      "question": {
+        "type": "YES_NO",
+        "topic": "PLAY",
+        "purpose": "ACTIVITY_PROPOSAL",
+        "activityId": "memory-game",
+        "options": []
+      }
+    },
+    {
+      "clipId": "msa-propose-story",
+      "text": "هل ترغب في سماع حكاية رحلة إلى الفضاء؟",
+      "responseKey": "activity.propose",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "PROPOSE_ACTIVITY",
+          "safetyStatus": "ALLOW",
+          "topic": "STORY",
+          "activityId": "space-adventure"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CURIOUS",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING",
+      "question": {
+        "type": "YES_NO",
+        "topic": "STORY",
+        "purpose": "ACTIVITY_PROPOSAL",
+        "activityId": "space-adventure",
+        "options": []
+      }
+    },
+    {
+      "clipId": "msa-propose-count",
+      "text": "هل ترغب في نشاط العد؟",
+      "responseKey": "activity.propose",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "PROPOSE_ACTIVITY",
+          "safetyStatus": "ALLOW",
+          "topic": "LEARNING",
+          "activityId": "counting"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CURIOUS",
+      "recordingPriority": "P1",
+      "approvalStatus": "NEEDS_RECORDING",
+      "question": {
+        "type": "YES_NO",
+        "topic": "LEARNING",
+        "purpose": "ACTIVITY_PROPOSAL",
+        "activityId": "counting",
+        "options": []
+      }
+    },
+    {
+      "clipId": "msa-start-request",
+      "text": "سأطلب بدء النشاط.",
+      "responseKey": "activity.start.request",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "REQUEST_ACTIVITY_START",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "FRIENDLY",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-switch-request",
+      "text": "سأطلب تبديل النشاط.",
+      "responseKey": "activity.switch.request",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "REQUEST_ACTIVITY_SWITCH",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "FRIENDLY",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-stop-optional",
+      "text": "حسنًا.",
+      "responseKey": "activity.stop",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "STOP_ACTIVITY",
+          "safetyStatus": "NOT_REQUIRED"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CALM",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-refusal",
+      "text": "حسنًا، يمكننا اختيار شيء آخر في وقت آخر.",
+      "responseKey": "activity.refusal.acknowledge",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "ACKNOWLEDGE_REFUSAL",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CALM",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-postponement",
+      "text": "يمكننا تأجيل النشاط.",
+      "responseKey": "activity.postponement.acknowledge",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "ACKNOWLEDGE_POSTPONEMENT",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CALM",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-lookup",
+      "text": "سأبحث عن إجابة.",
+      "responseKey": "knowledge.lookup",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "KNOWLEDGE_LOOKUP",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "THINKING",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-information",
+      "text": "شكرًا لأنك أخبرتني.",
+      "responseKey": "information.acknowledge",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "ACKNOWLEDGE_INFORMATION",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "FRIENDLY",
+      "recordingPriority": "P1",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-answer-received",
+      "text": "شكرًا على إجابتك.",
+      "responseKey": "context.answer.process",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "PROCESS_CONTEXTUAL_ANSWER",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "NEUTRAL",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-unavailable",
+      "text": "هذا النشاط غير متاح الآن.",
+      "responseKey": "activity.unavailable",
+      "role": "COMPLETE_RESPONSE",
+      "permittedContexts": [
+        {
+          "action": "ACTIVITY_UNAVAILABLE",
+          "safetyStatus": "ALLOW"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "NEUTRAL",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-clarify",
+      "text": "ما الذي تقصده؟",
+      "responseKey": "interaction.clarify",
+      "role": "CLARIFICATION",
+      "permittedContexts": [
+        {
+          "action": "CLARIFY",
+          "safetyStatus": "ALLOW",
+          "topic": "UNKNOWN",
+          "activityId": null
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CURIOUS",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING",
+      "question": {
+        "purpose": "CLARIFICATION",
+        "type": "OPEN",
+        "topic": "UNKNOWN",
+        "activityId": null,
+        "options": []
+      }
+    },
+    {
+      "clipId": "msa-safe-fallback",
+      "text": "يمكننا التحدث عن موضوع آخر.",
+      "responseKey": "safety.fallback",
+      "role": "SAFETY",
+      "permittedContexts": [
+        {
+          "action": "SAFE_RESPONSE",
+          "safetyStatus": "ALLOW"
+        },
+        {
+          "action": "SAFE_RESPONSE",
+          "safetyStatus": "BLOCK"
+        },
+        {
+          "action": "SAFE_RESPONSE",
+          "safetyStatus": "UNKNOWN"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CALM",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    },
+    {
+      "clipId": "msa-trusted-adult",
+      "text": "يمكنك التحدث إلى شخص بالغ تثق به.",
+      "responseKey": "safety.trusted-adult",
+      "role": "SAFETY",
+      "permittedContexts": [
+        {
+          "action": "ENCOURAGE_TRUSTED_ADULT",
+          "safetyStatus": "BLOCK"
+        },
+        {
+          "action": "ENCOURAGE_TRUSTED_ADULT",
+          "safetyStatus": "UNKNOWN"
+        }
+      ],
+      "forbiddenContexts": [],
+      "presentationHint": "CALM",
+      "recordingPriority": "P0",
+      "approvalStatus": "NEEDS_RECORDING"
+    }
+  ]
+}
