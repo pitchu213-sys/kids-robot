@@ -1,0 +1,8 @@
+export const INTENTS = Object.freeze([
+  'GREETING', 'GOODBYE', 'REQUEST_ACTIVITY', 'ASK_QUESTION', 'SHARE_INFORMATION',
+  'ANSWER', 'REFUSE', 'POSTPONE', 'STOP', 'UNKNOWN',
+]);
+
+export const TOPICS = Object.freeze([
+  'PLAY', 'STORY', 'LEARNING', 'GENERAL_KNOWLEDGE', 'SOCIAL', 'OTHER', 'UNKNOWN',
+]);

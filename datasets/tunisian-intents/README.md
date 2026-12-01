@@ -1,0 +1,11 @@
+# Tunisian intent examples
+
+This dataset contains synthetic, manually reviewable Tunisian Arabic and Modern Standard Arabic utterances. It contains no real children's information. Each UTF-8 JSONL file has one example per line. IDs are stable, and `source` is `SYNTHETIC` for every example.
+
+Each `groupId` identifies one family of paraphrases, spelling variants or closely related expressions. Keep the entire group in one split. The tests check group isolation and exact normalized text isolation. Review semantically related additions before assigning a new group. Spelling variants within one split are intentional.
+
+`intent` and `topic` are independent labels. `subject` is the participant targeted or discussed by the labeled intent, using `SELF`, `OTHER` or `UNKNOWN`. For example, an imperative stop request addresses the interlocutor. `assertion` captures the annotated speech polarity or assertion category, which can differ from Mission 01-A's limited rule output. `needsContext` means the utterance refers to missing conversational context. `needsClarification` signals uncertainty about how to interpret or act on the utterance.
+
+Training rows are the only source of runtime exact matches. After editing `train.jsonl`, run `node datasets/tunisian-intents/sync-training-examples.mjs` from the repository root to regenerate the portable JavaScript snapshot. Runtime imports use only local JavaScript and do not load JSONL files. Rules take precedence. `classifyIntent(text)` exposes the unchanged Mission 01-A fields at the top level, plus `intent`, `topic`, `targetSubject`, `needsContext`, `needsClarification`, `evidence` and `source`. The rule and example matching stages are separate so a future local model can be evaluated independently.
+
+Run `node datasets/tunisian-intents/evaluate.mjs` to evaluate dev and test separately. Coverage is the fraction of rows given an intent other than `UNKNOWN`. Abstention rate is the remaining fraction, including correctly rejected examples. Accuracy among classified rows uses the classified count as its denominator. The report gives both intent accuracy and joint intent/topic accuracy, and lists mismatches. The small synthetic splits measure performance on these examples only.
