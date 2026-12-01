@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>RUBY Brain Lab</title>
+  <link rel="stylesheet" href="ruby-lab.css">
+  <script type="module" src="ruby-lab.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><strong>RUBY</strong><span class="brand-separator"></span><span>Brain Lab</span></div>
+    <span class="offline"><i aria-hidden="true"></i> Local session</span>
+  </header>
+  <main>
+    <div class="page-title">
+      <div><h1>Brain Lab</h1><p>Trace a Tunisian Arabic turn from text to simulated action.</p></div>
+      <div class="session-actions"><button id="reset" type="button" class="secondary">Reset session</button><button id="stop" type="button" class="danger"><i aria-hidden="true"></i> Stop activity</button></div>
+    </div>
+
+    <div class="workspace">
+      <div class="left">
+        <section class="card stage" aria-labelledby="stage-title">
+          <div class="card-top"><h2 id="stage-title">RUBY</h2><span id="expression" class="pill">NEUTRAL</span></div>
+          <div class="face-area">
+            <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+            <div id="face" class="face" data-expression="NEUTRAL" role="img" aria-label="RUBY digital face">
+              <span class="eye eye-left"></span><span class="eye eye-right"></span><span class="mouth"></span>
+            </div>
+          </div>
+          <div class="stage-status"><span class="status-dot"></span><span id="stage-status">Ready for text input</span></div>
+        </section>
+
+        <section class="card details" aria-labelledby="state-title">
+          <div class="card-top"><h2 id="state-title">Session state</h2><span id="session-id" class="pill">—</span></div>
+          <dl class="state-grid">
+            <dt>Participant</dt><dd><select id="participant" aria-label="Participant"><option value="tester-a">Tester A</option><option value="tester-b">Tester B</option></select></dd>
+            <dt>Active activity</dt><dd id="active-activity">—</dd>
+            <dt>Pending question</dt><dd id="pending-question">—</dd>
+            <dt>Input pack</dt><dd id="language-pack">—</dd>
+            <dt>Output pack</dt><dd id="voice-pack">—</dd>
+          </dl>
+        </section>
+      </div>
+
+      <section class="card conversation" aria-labelledby="conversation-title">
+        <div class="card-top"><h2 id="conversation-title">Conversation</h2><span class="pill">Text only</span></div>
+        <ol id="transcript" class="transcript" aria-live="polite" aria-label="Test conversation"></ol>
+        <div class="preview-box" id="preview-box" hidden>
+          <div><span class="test-label">TEST PREVIEW</span><p id="preview-text" lang="ar" dir="rtl"></p></div>
+          <button id="confirm" type="button" class="secondary" hidden>Confirm preview</button>
+        </div>
+        <form id="turn-form">
+          <label for="turn-text">Tunisian Arabic input</label>
+          <div class="input-row"><input type="text" id="turn-text" lang="ar-TN" dir="auto" placeholder="نحب نلعب" maxlength="500" autocomplete="off" required><button type="submit">Send</button></div>
+        </form>
+        <p id="notice" class="notice" role="status">Waiting for local lab modules.</p>
+      </section>
+
+      <section class="card monitor" aria-labelledby="monitor-title">
+        <div class="card-top"><div><h2 id="monitor-title">Brain Monitor</h2><p>Actual engine output</p></div><span id="monitor-status" class="pill">Waiting</span></div>
+        <dl id="diagnostics"></dl>
+      </section>
+    </div>
+
+    <section class="card controls" aria-labelledby="controls-title">
+      <div class="card-top"><div><h2 id="controls-title">Test controls</h2><p>Adult developers only. Safety settings are synthetic fixtures.</p></div></div>
+      <div class="controls-grid">
+        <label class="tester"><input id="adult" type="checkbox"> I’m an adult tester</label>
+        <label for="safety">Safety assessment<select id="safety" disabled><option>UNKNOWN</option><option>ALLOW</option><option>BLOCK</option></select></label>
+        <label for="activity-control">Activity<select id="activity-control"></select></label>
+        <label for="entitlement">Entitlement<select id="entitlement"><option>UNLOCKED</option><option>LOCKED</option><option>UNKNOWN</option></select></label>
+        <label class="tester"><input id="parental" type="checkbox" checked> Permit activity</label>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

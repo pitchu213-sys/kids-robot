@@ -115,3 +115,11 @@ A reviewed clip containing a question carries exact `pendingQuestion` metadata t
 ### Recording inventory and plan
 
 The [legacy audio inventory](RUBY_AUDIO_INVENTORY.md) distinguishes verified file presence, duplicate paths, missing bindings and review status. The [MSA recording catalog](ruby_msa_recording_catalog.json) lists 18 proposed transcripts for the 15 speakable response keys. These are recording requests marked `NEEDS_RECORDING`. The shipped pack has zero approved recordings. Synthetic fixtures demonstrate planner behavior. Future audio coverage depends on a trusted review of each file's words, voice, context, presentation and question binding. Runtime voice activity and content selection use the approved manifest rather than legacy recording flags.
+
+## Offline Integration Laboratory
+
+Mission 01-G1 connects the registered Tunisian Language Pack, Context Memory, Decision Engine and shipped MSA Voice Composer through a portable host under `simulator/engine/integration/`. The separate `simulator/ruby-lab.html` page shows actual engine outputs and in-memory simulated activity state for adult developers. Its safety assessment defaults to `UNKNOWN`. The selectable synthetic safety statuses test gate behavior.
+
+The production voice plan and the **TEST PREVIEW** channel are separate. Text drafts come from the proposed catalog and require explicit confirmation before a simulated question is registered. The host uses the exact captured question reference, checks authorization and current content and parental permissions, and atomically claims an eligible start or switch before confirming a simulated activity. The independent Stop control immediately clears the activity and pending presentation. Knowledge lookup only reports the absence of approved knowledge content in the lab.
+
+From the repository root, run `python -m http.server 4173 --bind 127.0.0.1` and open `http://127.0.0.1:4173/simulator/ruby-lab.html`. The [lab guide](RUBY_LAB.md) documents test scenarios, the fixed conversation evaluation and recording approval requirements. The laboratory implements local synthetic testing. Production playback, a real safety classifier, approved knowledge lookup and complete activities remain future work.
