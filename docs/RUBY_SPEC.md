@@ -61,3 +61,33 @@ To add a language, place its adapter and manifest in a locale-specific module, i
 An adapter supplies `normalizeText(text)`, `matchesOption(normalizedInput, alias)`, and `analyze(text)`. Analysis returns the original `languageAnalysis` and `intentClassification` alongside `signals`. Use the existing language-independent intent, topic, assertion and subject vocabularies. Include `intent`, `topic`, `subject`, `targetSubject`, `assertion`, `normalizedText`, `temporalQualifier` (a string or `null`), and the boolean signals `needsContext`, `needsClarification`, `negationDetected`, `ambiguity` and `isStop`. Answer kinds are `AFFIRMATIVE`, `NEGATIVE`, `UNKNOWN`, `UNCERTAIN`, `POSTPONE` or `null`. Report `isStop: true` only for a direct command. The adapter determines which expressions count as answers and how normalized input matches presented aliases.
 
 Direct adapter injection without a registry remains available for Mission 01-C1 consumers. In that compatibility mode a host can supply its own locale label, and Tunisian private-use subtags can label the existing adapter. Registry selection always requires a registered locale and its own adapter.
+
+## Decision Engine
+
+Mission 01-D implements `decideInteraction(input)` in `simulator/engine/decision/index.js`. The portable engine reads the language and intent analyses, context result and trusted host inputs. Its rules use shared semantic enums across input packs. It returns a decision without changing session state, selecting voice assets or performing an activity. Safety assessment, approved content lookup, voice composition and activity execution are separate host responsibilities.
+
+### Decision inputs
+
+| Field | Contract |
+| --- | --- |
+| `languageAnalysis`, `intentClassification` | Original analysis objects from the context turn. Packs used for decisions supply the standard language and intent fields, including polarity, subject, ambiguity, temporal qualifier, classification source and diagnostic arrays. Additional pack diagnostics can remain on the originals. |
+| `contextResolution`, `session` | The full `processTurn()` result and its exact `session` snapshot. Evaluate against trusted current state. |
+| `languagePack`, `now` | The selected pack manifest and decision timestamp in milliseconds from the same host clock. |
+| `preTurn` | `null` for a standalone turn, or `{ session, languagePack, questionRef, authorizationStatus }`. Capture the session snapshot and opaque reference when binding the input to the presented prompt. Pass that reference to `processTurn` and retain it here. The host supplies `FRESH`, `CONSUMED` or `UNKNOWN` from its authorization ledger. |
+| `activeActivity` | Host-confirmed `{ activityId, topic }` or `null`. It must agree with the session. |
+| `catalog`, `entitlements` | An array of approved entries `{ activityId, topic, mode, availability }` with unique IDs and `AVAILABLE` or `UNAVAILABLE` availability. The entitlement object maps IDs to `UNLOCKED`, `LOCKED` or `UNKNOWN`. Missing entitlements fail closed. The supported modes are `FREE_CONVERSATION`, `STORY`, `LEARNING` and `GAME`. |
+| `parentalRestrictions` | `{ interactionAllowed, knowledgeAllowed, blockedActivityIds, blockedModes }` with boolean permissions and arrays. |
+| `safetyAssessment` | Trusted per-turn `{ status, recommendTrustedAdult? }` with status `ALLOW`, `BLOCK` or `UNKNOWN` and an optional boolean indicator for trusted-adult guidance. |
+| Optional proposal inputs | `activityCandidateId` disambiguates an explicit request when multiple activities share a topic. An empty host turn can nominate `automaticProposalActivityId` with trusted `automaticProposalHistory: { sessionId, participantId, declinedOrDeferredActivityIds }`. The host supplies session-wide disposition history so proposals stay suppressed after bounded context entries are evicted or reset. |
+
+### Decision priority and outputs
+
+A direct stop identified by the trusted context engine takes priority and emits `STOP_ACTIVITY` with `safetyStatus: NOT_REQUIRED`. The host stops whatever is active. Other decisions apply safety and parental restrictions, verify context and active activity, and then use explicit intent or a safe fallback. Missing, malformed or unknown safety data blocks activity and content decisions. The safety gate consumes assessments from the host. Synthetic assessment fixtures verify gate behavior only.
+
+An explicit activity request can propose an eligible activity. The host registers the proposal only after presenting it. A start or switch requires an unambiguous affirmative answer, the original presented and unexpired `ACTIVITY_PROPOSAL`, the exact opaque reference and activity ID, matching session, participant, pack and activity state, plus fresh host authorization and current catalog, entitlement and parental approval. The same active activity yields `NO_ACTION`. Automatic proposals respect current activities, pending prompts and session-wide refusal and postponement history. A new explicit request may reopen a previously declined or deferred activity.
+
+The result contains `action`, `responseKey`, `topic`, `activityId`, `relatedQuestionId`, `relatedQuestionRef`, `presentationHint`, `safetyStatus`, `reasonCodes` and `clarificationRequired`. Stable response keys such as `activity.propose`, `activity.start.request` and `safety.fallback` are identifiers for a future multilingual Voice Composer. Hints describe RUBY's expression. A recognized knowledge question requests lookup in approved content. Contextual answer processing carries question identity for the host and leaves educational grading to future work.
+
+### Host execution and replay
+
+Treat decision inputs as trusted in-process data. Maintain a session ledger keyed by the opaque question reference, or by a host token that maps to the exact reference. Supply fresh authorization only for the original bound turn. Before execution, recheck current activity and authorization conditions and atomically claim the reference so concurrent requests cannot execute twice. Dispatch with a stable idempotency key and retain the claim across retries. Once claimed, report `CONSUMED` on later decisions. The stateless engine produces the same result for identical snapshots. It neither claims references nor observes later changes. After the host confirms a start or stop, update context with `setActiveActivity()`.
